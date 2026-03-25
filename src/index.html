@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Video Merger</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎵 Music Video Merger</h1>
+        </header>
+
+        <main class="main-grid">
+            <!-- Colonne gauche: Fichiers -->
+            <div class="left-column">
+                <!-- Section 1: Sélection des fichiers audio -->
+                <section class="card compact">
+                    <h2>📀 Musiques</h2>
+                    <div class="actions">
+                        <button id="selectAudioBtn" class="btn btn-primary btn-compact">
+                            🎵 Choisir audio
+                        </button>
+                        <div class="rename-container">
+                            <input type="text" id="audioBaseName" placeholder="Base (ex: MUSICA)" class="input-tiny" value="AUDIO">
+                            <button id="renameAudioBtn" class="btn btn-secondary btn-compact" disabled>
+                                🆔 Renommer
+                            </button>
+                        </div>
+                    </div>
+                    <div id="audioList" class="file-list"></div>
+                    <div id="audioInfo" class="info-panel"></div>
+                </section>
+
+                <!-- Section sortie -->
+                <section class="card compact">
+                    <h2>💾 Sortie</h2>
+                    <div class="input-group">
+                        <input type="text" id="outputPath" placeholder="Emplacement..." readonly>
+                        <div class="output-actions">
+                            <button id="selectOutputBtn" class="btn btn-secondary btn-compact" title="Choisir l'emplacement">
+                                📁 Choisir
+                            </button>
+                            <button id="openOutputFolderBtn" class="btn btn-secondary btn-compact" title="Ouvrir le dossier">
+                                📂 Ouvrir local
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Colonne droite: Configuration -->
+            <div class="right-column">
+                <section class="card compact">
+                    <h2>⚙️ Configuration</h2>
+                    
+                    <div class="config-compact">
+                        <label for="encodingSpeed" class="label-compact">Vitesse:</label>
+                        <select id="encodingSpeed" class="select-compact">
+                            <option value="ultrafast" selected>⚡ Ultra-rapide</option>
+                            <option value="veryfast">🚀 Très rapide</option>
+                            <option value="fast">⚡ Rapide</option>
+                            <option value="medium">⚙️ Équilibré</option>
+                            <option value="slow">🐌 Haute qualité</option>
+                        </select>
+                    </div>
+
+                    <label class="checkbox-compact">
+                        <input type="checkbox" id="customDuration">
+                        <span>Durée personnalisée</span>
+                    </label>
+
+                    <div id="customDurationRow" class="duration-row" style="display: none;">
+                        <div class="input-group-inline">
+                            <input type="number" id="targetDurationHours" min="0" max="10" value="0" step="1" class="input-tiny">
+                            <span>h</span>
+                            <input type="number" id="targetDurationMinutes" min="0" max="59" value="10" step="1" class="input-tiny">
+                            <span>min</span>
+                            <input type="number" id="targetDurationSeconds" min="0" max="59" value="0" step="1" class="input-tiny">
+                            <span>sec</span>
+                        </div>
+                        <div id="durationPreview" style="font-size: 0.8rem; color: #667eea; margin-top: 4px; font-weight: 600;"></div>
+                    </div>
+
+                    <label class="checkbox-compact">
+                        <input type="checkbox" id="enableFadeOut" checked>
+                        <span>Fondu au noir</span>
+                    </label>
+
+                    <div id="fadeOutDurationRow" class="slider-row">
+                        <label class="label-compact">Fondu:</label>
+                        <input type="range" id="fadeOutDuration" min="1" max="10" value="3" step="0.5">
+                        <span id="fadeOutValue" class="value-compact">3s</span>
+                    </div>
+
+                    <h3 class="subtitle-compact">🔊 Audio</h3>
+
+                    <label class="checkbox-compact">
+                        <input type="checkbox" id="keepVideoAudio" checked>
+                        <span>Conserver audio vidéo</span>
+                    </label>
+
+                    <div id="videoVolumeRow" class="slider-row">
+                        <label class="label-compact">Vidéo:</label>
+                        <input type="range" id="videoVolume" min="0" max="100" value="20" step="5">
+                        <span id="videoVolumeValue" class="value-compact">20%</span>
+                    </div>
+
+                    <div class="slider-row">
+                        <label class="label-compact">Musique:</label>
+                        <input type="range" id="musicVolume" min="0" max="100" value="80" step="5">
+                        <span id="musicVolumeValue" class="value-compact">80%</span>
+                    </div>
+
+                    <div id="durationInfo" class="duration-info-compact"></div>
+                </section>
+
+                <!-- Section Traitement -->
+                <section class="card compact">
+                    <button id="startProcessBtn" class="btn btn-success btn-compact" disabled>
+                        🚀 Commencer
+                    </button>
+                    <div id="progressContainer" class="progress-compact" style="display: none;">
+                        <h3 id="currentStep" class="step-compact">Préparation...</h3>
+                        <div class="progress-bar-compact">
+                            <div id="progressFill" class="progress-fill"></div>
+                        </div>
+                        <div id="progressText" class="progress-text-compact">0%</div>
+                        <div id="timeInfo" class="progress-text-compact" style="font-size: 0.75rem; color: #718096; margin-top: 4px;"></div>
+                    </div>
+                    <div id="resultContainer" class="result-compact" style="display: none;">
+                        <div class="success-message-compact">
+                            ✅ Terminé !
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+        
+        <!-- NOUVELLE SECTION SEPARÉE POUR LA TIMELINE VIDÉO (PLEINE LARGEUR) -->
+        <section id="videoTimelineSection" class="card compact timeline-section collapsed">
+            <div class="timeline-header">
+                <h2>🎬 Timeline Vidéos</h2>
+                <div class="timeline-actions">
+                    <button id="selectVideoBtn" class="btn btn-primary btn-compact">
+                        🎬 Ajouter Vidéo(s)
+                    </button>
+                    <button id="toggleTimelineBtn" class="btn btn-secondary btn-compact" title="Réduire/Agrandir">
+                        <span class="arrow-icon">⬇️</span>
+                    </button>
+                    <button id="expandTimelineBtn" class="btn btn-secondary btn-compact" title="Plein Écran">
+                        ↔️ Focale
+                    </button>
+                </div>
+            </div>
+            <div id="videoList" class="timeline-horizontal">
+                <!-- Les vidéos apparaîtront ici horizontalement -->
+            </div>
+            <div id="videoInfo" class="info-panel-horizontal"></div>
+        </section>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+appId: com.shadow.music-video-merger
+productName: Music Video Merger
+copyright: Copyright © 2025 Shadow
+directories:
+  output: dist
+files:
+  - src/**/*
+  - node_modules/**/*
+  - package.json
+win:
+  target:
+    - target: portable
+      arch:
+        - x64
+  artifactName: ${productName}-${version}-Portable.${ext}
+compression: normal
+electronDownload:
+  cache: ${env.USERPROFILE}/.electron-cache
